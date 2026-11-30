@@ -27,6 +27,12 @@ async def show_subscription_gate(message: Message, bot: Bot, pool: asyncpg.Pool)
     if message.from_user is None:
         return False
     await upsert_telegram_user(pool, message.from_user)
+    is_banned = await pool.fetchval(
+        "SELECT is_banned FROM app_users WHERE id = $1", message.from_user.id
+    )
+    if is_banned:
+        await message.answer("تم إيقاف حسابك عن استخدام المنصة. إذا كنت ترى أن هذا خطأ فتواصل مع الإدارة.")
+        return False
     missing = await check_user_subscriptions(bot, pool, message.from_user)
     if missing:
         await message.answer(
@@ -59,7 +65,7 @@ async def play_handler(message: Message, bot: Bot, pool: asyncpg.Pool) -> None:
 
 
 async def verify_handler(callback: CallbackQuery, bot: Bot, pool: asyncpg.Pool) -> None:
-    if callback.from_user is None or callback.message is None:
+    if callback.from_user is None or not isinstance(callback.message, Message):
         await callback.answer()
         return
     await upsert_telegram_user(pool, callback.from_user)
