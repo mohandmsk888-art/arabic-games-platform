@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251f">
+  <meta name="description" content="منصة ألعاب عربية تجمع الأصدقاء والتحديات الممتعة.">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <title>منصة الألعاب العربية</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="الرئيسية">
+        <span class="brand-mark">م</span>
+        <span><strong>منصة الألعاب العربية</strong><small>اللعب يجمعنا</small></span>
+      </a>
+      <button class="profile-button" id="profileButton" type="button" aria-label="الملف الشخصي">👤</button>
+    </header>
+
+    <main>
+      <section class="welcome-card">
+        <div class="welcome-copy">
+          <span class="eyebrow">أهلاً بك في عالم المرح</span>
+          <h1>جاهز للتحدّي؟</h1>
+          <p>اختر لعبتك، واجمع أصدقاءك، وأثبت مهارتك!</p>
+          <a class="primary-button" href="#games">اكتشف الألعاب <span>←</span></a>
+        </div>
+        <div class="welcome-art" aria-hidden="true"><span>🎮</span><i>✦</i><b>★</b></div>
+      </section>
+
+      <section class="quick-stats" aria-label="مميزات المنصة">
+        <div><span class="stat-icon">🏆</span><strong>نافس</strong><small>واجمع النقاط</small></div>
+        <div><span class="stat-icon">👥</span><strong>العب معاً</strong><small>مع أصدقائك</small></div>
+        <div><span class="stat-icon">⚡</span><strong>تحديات</strong><small>في كل جولة</small></div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div><span class="eyebrow">اختر مغامرتك</span><h2>الألعاب المتاحة</h2></div>
+          <span class="games-count" id="gamesCount">٨ ألعاب</span>
+        </div>
+        <div class="games-grid" id="gamesGrid">
+          <article class="game-card skeleton"></article><article class="game-card skeleton"></article>
+          <article class="game-card skeleton"></article><article class="game-card skeleton"></article>
+        </div>
+      </section>
+
+      <section class="coming-soon">
+        <span>🚀</span><div><strong>المزيد من المتعة قادم</strong><p>نعمل على تطوير تجارب وتحديات جديدة باستمرار.</p></div>
+      </section>
+    </main>
+    <footer><span>© منصة الألعاب العربية</span><span>صُنعت بشغف باللغة العربية 💚</span></footer>
+  </div>
+
+  <dialog id="gameDialog" class="game-dialog">
+    <button class="dialog-close" id="dialogClose" aria-label="إغلاق">×</button>
+    <div class="dialog-icon" id="dialogIcon">🎯</div>
+    <span class="eyebrow">قريباً</span>
+    <h2 id="dialogTitle">اسم اللعبة</h2>
+    <p id="dialogDescription">نعمل على تجهيز هذه اللعبة لتستمتع بها قريباً.</p>
+    <button class="primary-button dialog-action" id="dialogAction" type="button">حسناً</button>
+  </dialog>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
