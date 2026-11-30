@@ -1,4 +1,4 @@
-const CACHE_NAME="arabic-games-shell-v2";
+const CACHE_NAME="arabic-games-shell-v3";
 const ASSETS=["/","/static/styles.css","/static/app.js","/static/manifest.webmanifest","/static/icon.svg","/static/trivia.html","/static/trivia.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))));self.clients.claim();});
