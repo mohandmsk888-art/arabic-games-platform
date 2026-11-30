@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str | None = None
     redis_url: str = "redis://localhost:6379/0"
     telegram_bot_token: str | None = None
+    web_app_url: str = "https://organic-space-spork-r7vr4g6rp677hxvjx-8000.app.github.dev/"
 
 
 @lru_cache(maxsize=1)
