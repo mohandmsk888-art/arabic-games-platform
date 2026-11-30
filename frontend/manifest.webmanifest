@@ -1,0 +1,14 @@
+{
+  "name": "منصة الألعاب العربية",
+  "short_name": "الألعاب العربية",
+  "description": "منصة ألعاب عربية تجمع الأصدقاء والتحديات الممتعة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1714",
+  "theme_color": "#10251f",
+  "icons": [
+    {"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
