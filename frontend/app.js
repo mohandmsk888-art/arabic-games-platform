@@ -21,7 +21,7 @@ function renderGames(games){
   const description=document.createElement("p");description.textContent=game.description_ar||"استعد لتحدٍ ممتع مع أصدقائك.";
   const arrow=document.createElement("span");arrow.className="card-arrow";arrow.textContent="التفاصيل ←";
   card.append(icon,title,description,arrow);
-  card.addEventListener("click",()=>{document.getElementById("dialogIcon").textContent=icons[game.slug]||"🎮";document.getElementById("dialogTitle").textContent=game.name_ar;document.getElementById("dialogDescription").textContent=game.description_ar||"نعمل على تجهيز هذه اللعبة لتستمتع بها قريباً.";dialog.showModal();});
+  card.addEventListener("click",()=>{if(game.slug==="trivia"){window.location.href="/static/trivia.html";return;}document.getElementById("dialogIcon").textContent=icons[game.slug]||"🎮";document.getElementById("dialogTitle").textContent=game.name_ar;document.getElementById("dialogDescription").textContent=game.description_ar||"نعمل على تجهيز هذه اللعبة لتستمتع بها قريباً.";dialog.showModal();});
   grid.append(card);
  });
 }
