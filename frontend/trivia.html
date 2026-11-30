@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251f">
+  <meta name="description" content="لعبة بنك المعلومات - اختبر معلوماتك في أسئلة متنوعة.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <title>بنك المعلومات | منصة الألعاب العربية</title>
+</head>
+<body>
+  <main class="trivia-page">
+    <header class="trivia-top">
+      <a class="back-link" href="/">← العودة إلى الألعاب</a>
+      <span class="games-count">🧠 بنك المعلومات</span>
+    </header>
+    <section class="trivia-panel">
+      <div class="trivia-heading">
+        <div class="big-icon">🧠</div>
+        <h1>بنك المعلومات</h1>
+        <p>عشر أسئلة متنوعة، فكم إجابة صحيحة ستحقق؟</p>
+      </div>
+      <div id="quizArea">
+        <div class="trivia-meta"><span id="questionCounter">السؤال 1 من 10</span><span id="scoreCounter">النقاط: 0</span></div>
+        <div class="trivia-track"><div class="trivia-progress" id="progressBar"></div></div>
+        <div class="timer-row"><span>الوقت المتبقي</span><span class="timer-value" id="timerValue">15</span></div>
+        <h2 class="question-text" id="questionText">استعد للسؤال الأول...</h2>
+        <div class="answers" id="answersList"></div>
+        <p class="answer-feedback" id="answerFeedback" aria-live="polite"></p>
+        <div class="trivia-actions">
+          <button class="trivia-button secondary" id="quitButton" type="button">إنهاء الجولة</button>
+          <button class="trivia-button" id="nextButton" type="button" disabled>السؤال التالي</button>
+        </div>
+      </div>
+      <div class="trivia-result hidden" id="resultArea">
+        <div class="big-icon">🏆</div>
+        <h2>انتهت الجولة!</h2>
+        <div class="result-score" id="finalScore">0 / 10</div>
+        <div class="result-label">إجابتك الصحيحة</div>
+        <p class="result-message" id="resultMessage"></p>
+        <div class="result-actions">
+          <button class="trivia-button" id="restartButton" type="button">العب مرة أخرى</button>
+          <a class="trivia-button secondary" href="/">العودة للألعاب</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/trivia.js" defer></script>
+</body>
+</html>
