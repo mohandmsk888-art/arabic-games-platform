@@ -7,3 +7,38 @@
 /* بنك المعلومات */
 .trivia-page{width:min(760px,100% - 28px);margin:0 auto;padding-bottom:40px}.trivia-top{display:flex;align-items:center;justify-content:space-between;padding:24px 0}.back-link{color:var(--green);text-decoration:none;font-size:13px;font-weight:700}.trivia-panel{background:linear-gradient(145deg,#192d25,#12211c);border:1px solid #2a4035;border-radius:24px;padding:clamp(20px,5vw,34px)}.trivia-heading{text-align:center;margin-bottom:24px}.trivia-heading .big-icon{font-size:48px}.trivia-heading h1{font-size:28px;margin:4px 0}.trivia-heading p{color:var(--muted);font-size:13px;margin:0}.trivia-meta{display:flex;justify-content:space-between;gap:12px;margin:20px 0 10px;color:#d8e5dc;font-size:12px}.trivia-track{height:8px;background:#293c32;border-radius:20px;overflow:hidden}.trivia-progress{height:100%;width:0;background:var(--green);transition:width .25s}.timer-row{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;font-size:12px;color:var(--muted)}.timer-value{color:var(--green);font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}.timer-value.urgent{color:#ff9a83}.question-text{font-size:clamp(18px,4vw,23px);line-height:1.7;margin:16px 0 22px}.answers{display:grid;gap:11px}.answer-option{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:13px 15px;border:1px solid #344b3d;border-radius:14px;background:#1b3026;color:#f4f7f4;font:600 14px "Cairo",sans-serif;cursor:pointer;transition:.15s}.answer-option:hover:not(:disabled){border-color:var(--green);background:#243d2e}.answer-option:disabled{cursor:default;opacity:1}.answer-letter{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#2b4435;color:var(--green);font-weight:800;flex-shrink:0}.answer-option.correct{border-color:#76cf86;background:#1b402d}.answer-option.wrong{border-color:#d97869;background:#432720}.answer-option.correct .answer-letter{background:#76cf86;color:#10251f}.answer-option.wrong .answer-letter{background:#d97869;color:#25120f}.answer-feedback{min-height:32px;margin:13px 0 0;font-size:13px;font-weight:700}.answer-feedback.good{color:#8de59a}.answer-feedback.bad{color:#ff9b88}.trivia-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.trivia-button{border:0;border-radius:12px;padding:11px 20px;background:var(--green);color:#14261c;font:800 13px "Cairo",sans-serif;cursor:pointer}.trivia-button:disabled{opacity:.35;cursor:not-allowed}.trivia-button.secondary{background:#263b30;color:#e5eee8}.trivia-result{text-align:center;padding:12px 0}.result-score{font-size:54px;font-weight:900;color:var(--green);margin:12px 0}.result-label{color:var(--muted);font-size:13px}.result-message{font-size:18px;font-weight:800;margin:12px 0 22px}.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.hidden{display:none!important}
 @media(max-width:480px){.trivia-panel{padding:20px 15px}.trivia-heading h1{font-size:24px}.trivia-meta{font-size:11px}.answer-option{padding:11px 12px;font-size:13px}}
+
+/* تنبيه وضع التدريب المستقل */
+.practice-notice{display:inline-block;margin:12px 0 0!important;padding:7px 12px;border:1px solid #496347;border-radius:10px;background:#20382b;color:#d9efc8!important;font-size:11px!important}
+
+/* صفحات الألعاب السبع */
+.game-page{width:min(760px,100% - 28px);margin:0 auto 35px}
+.game-panel{background:linear-gradient(145deg,#192d25,#12211c);border:1px solid #2a4035;border-radius:24px;padding:clamp(20px,5vw,34px)}
+.game-page-heading{display:flex;align-items:center;gap:17px;margin-bottom:10px}
+.game-page-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:19px;background:#263f30;font-size:36px;flex-shrink:0}
+.game-page-heading h1{font-size:26px;margin:3px 0}
+.game-page-heading p,.game-help{color:var(--muted);font-size:13px;line-height:1.8;margin:3px 0}
+.game-area{margin-top:24px;min-height:230px}
+.game-prompt{font-size:20px;line-height:1.7;margin:0 0 12px}
+.game-timer{display:inline-block;margin:8px 0 16px;padding:8px 14px;border-radius:12px;background:#263b30;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.game-field{display:grid;gap:7px;margin:15px 0;color:#dce9df;font-size:13px;font-weight:700}
+.game-input,.game-textarea{width:100%;border:1px solid #3a5144;border-radius:12px;background:#0e1d17;color:#f4f7f4;padding:13px 14px;font:500 14px "Cairo",sans-serif;outline:none}
+.game-input:focus,.game-textarea:focus{border-color:var(--green)}
+.game-textarea{resize:vertical;line-height:1.8}
+.game-feedback{min-height:28px;margin:13px 0;color:var(--green);font-size:13px;font-weight:700;line-height:1.8}
+.game-clues{margin:20px 0;padding:15px;border-radius:14px;background:#20352a;color:#dce9df;font-size:13px;line-height:1.8}
+.game-clues p{margin:4px 0}
+.crossword-grid{display:grid;grid-template-columns:repeat(4,48px);gap:5px;justify-content:center;margin:22px auto}
+.crossword-cell{width:48px;height:48px;border:1px solid #56715e;border-radius:8px;background:#0e1d17;color:#fff;text-align:center;font:800 22px "Cairo",sans-serif;outline:none}
+.crossword-cell:focus{border-color:var(--green);background:#203b2a}
+.crossword-cell.blocked{background:#263b30;border-color:#263b30}
+.word-chain-current{font-size:24px;font-weight:900;color:var(--green);padding:16px;background:#20382b;border-radius:14px;margin:14px 0}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.game-options .trivia-button{min-height:52px}
+.game-options .trivia-button:disabled{opacity:.55}
+.game-finish{text-align:center;padding:25px 10px}
+.game-finish h2{margin:0}
+.game-finish-score{font-size:54px;color:var(--green);font-weight:900;margin:10px}
+.game-finish p{color:var(--muted);font-size:13px;line-height:1.8}
+.game-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #2a4035;padding-top:18px;margin-top:20px}
+@media(max-width:480px){.game-panel{padding:18px 14px}.game-page-heading h1{font-size:22px}.game-page-icon{width:54px;height:54px;font-size:29px}.crossword-cell{width:43px;height:43px}.crossword-grid{grid-template-columns:repeat(4,43px)}.game-options{grid-template-columns:1fr}}
