@@ -14,12 +14,7 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.db import close_database, connect_database, database_is_ready, get_database_pool
 from app.services.telegram_webapp import validate_telegram_init_data
-from app.services.trivia_practice import (
-    answer_practice_question,
-    create_practice_session,
-    finish_practice_session,
-    get_practice_session,
-)
+from app.services.trivia_practice import create_practice_credentials, verify_practice_token
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -229,7 +224,7 @@ async def list_trivia_questions(
 
 @app.post("/api/trivia/practice/rounds", tags=["بنك المعلومات"])
 async def start_trivia_practice_round() -> dict:
-    """Start a browser-only practice round; it never creates official points."""
+    """Start a persistent browser-only practice round; never creates official points."""
     pool = await get_database_pool()
     rows = await pool.fetch(
         """SELECT q.id, q.question_text, q.options, q.correct_option, q.explanation
@@ -240,19 +235,42 @@ async def start_trivia_practice_round() -> dict:
     )
     if len(rows) < 10:
         raise HTTPException(status_code=503, detail="لا تتوفر عشرة أسئلة منشورة لبدء الجولة.")
+
     questions = []
     for row in rows:
         item = dict(row)
         item["options"] = decode_options(item["options"])
         questions.append(item)
-    session_id, access_token = create_practice_session(questions)
+
+    session_id, access_token, token_hash = create_practice_credentials()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            await connection.execute(
+                """INSERT INTO trivia_practice_sessions
+                   (id, token_hash, total_questions, expires_at)
+                   VALUES ($1, $2, $3, NOW() + INTERVAL '2 hours')""",
+                session_id, token_hash, len(questions),
+            )
+            await connection.executemany(
+                """INSERT INTO trivia_practice_session_questions
+                   (session_id, question_id, position, question_text, options,
+                    correct_option, explanation)
+                   VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)""",
+                [
+                    (session_id, q["id"], i, q["question_text"],
+                     json.dumps(q["options"], ensure_ascii=False),
+                     q["correct_option"], q["explanation"] or "")
+                    for i, q in enumerate(questions, 1)
+                ],
+            )
+
     return {
         "session_id": str(session_id),
         "access_token": access_token,
         "practice": True,
         "questions": [
-            {"id": question["id"], "question_text": question["question_text"], "options": question["options"]}
-            for question in questions
+            {"id": q["id"], "question_text": q["question_text"], "options": q["options"]}
+            for q in questions
         ],
     }
 
@@ -263,15 +281,71 @@ async def answer_trivia_practice_question(
     answer: TriviaAnswer,
     x_practice_token: str | None = Header(default=None),
 ) -> dict:
-    session = get_practice_session(session_id, x_practice_token or "")
-    if session is None:
+    if not x_practice_token:
         raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
-    try:
-        return answer_practice_question(session, answer.question_id, answer.selected_option)
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    pool = await get_database_pool()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            session = await connection.fetchrow(
+                """SELECT token_hash, score, finished_at
+                   FROM trivia_practice_sessions
+                   WHERE id = $1 AND expires_at > NOW()
+                   FOR UPDATE""",
+                session_id,
+            )
+            if session is None or not verify_practice_token(x_practice_token, session["token_hash"]):
+                raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
+            if session["finished_at"] is not None:
+                raise HTTPException(status_code=409, detail="هذه الجولة منتهية بالفعل.")
+
+            question = await connection.fetchrow(
+                """SELECT options, correct_option, explanation, answered_at
+                   FROM trivia_practice_session_questions
+                   WHERE session_id = $1 AND question_id = $2
+                   FOR UPDATE""",
+                session_id, answer.question_id,
+            )
+            if question is None:
+                raise HTTPException(status_code=404, detail="السؤال لا ينتمي إلى هذه الجولة.")
+            if question["answered_at"] is not None:
+                raise HTTPException(status_code=409, detail="تم إرسال إجابة هذا السؤال مسبقاً.")
+
+            is_correct = answer.selected_option is not None and answer.selected_option == question["correct_option"]
+            await connection.execute(
+                """UPDATE trivia_practice_session_questions
+                   SET selected_option = $3, is_correct = $4, answered_at = NOW()
+                   WHERE session_id = $1 AND question_id = $2""",
+                session_id, answer.question_id, answer.selected_option, is_correct,
+            )
+            score = session["score"] + (1 if is_correct else 0)
+            await connection.execute(
+                "UPDATE trivia_practice_sessions SET score = $2 WHERE id = $1",
+                session_id, score,
+            )
+            remaining = await connection.fetchval(
+                """SELECT COUNT(*) FROM trivia_practice_session_questions
+                   WHERE session_id = $1 AND answered_at IS NULL""",
+                session_id,
+            )
+            if remaining == 0:
+                await connection.execute(
+                    "UPDATE trivia_practice_sessions SET finished_at = NOW() WHERE id = $1",
+                    session_id,
+                )
+
+            options = decode_options(question["options"])
+            correct_option = question["correct_option"]
+
+    return {
+        "correct": is_correct,
+        "correct_option": correct_option,
+        "correct_answer": options[correct_option],
+        "explanation": question["explanation"] or "",
+        "score": score,
+        "completed": remaining == 0,
+        "remaining": remaining,
+        "points_awarded": 0,
+    }
 
 
 @app.post("/api/trivia/practice/rounds/{session_id}/finish", tags=["بنك المعلومات"])
@@ -279,10 +353,38 @@ async def finish_trivia_practice_round(
     session_id: UUID,
     x_practice_token: str | None = Header(default=None),
 ) -> dict:
-    session = get_practice_session(session_id, x_practice_token or "")
-    if session is None:
+    if not x_practice_token:
         raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
-    return finish_practice_session(session)
+    pool = await get_database_pool()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            session = await connection.fetchrow(
+                """SELECT token_hash, score, total_questions, finished_at
+                   FROM trivia_practice_sessions
+                   WHERE id = $1 AND expires_at > NOW()
+                   FOR UPDATE""",
+                session_id,
+            )
+            if session is None or not verify_practice_token(x_practice_token, session["token_hash"]):
+                raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
+            if session["finished_at"] is None:
+                await connection.execute(
+                    "UPDATE trivia_practice_sessions SET finished_at = NOW() WHERE id = $1",
+                    session_id,
+                )
+            answered = await connection.fetchval(
+                """SELECT COUNT(*) FROM trivia_practice_session_questions
+                   WHERE session_id = $1 AND answered_at IS NOT NULL""",
+                session_id,
+            )
+
+    return {
+        "score": session["score"],
+        "total": session["total_questions"],
+        "answered": answered,
+        "completed": True,
+        "points_awarded": 0,
+    }
 
 
 @app.post("/api/trivia/rounds", tags=["بنك المعلومات"])
