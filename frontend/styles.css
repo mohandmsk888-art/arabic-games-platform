@@ -10,3 +10,35 @@
 
 /* تنبيه وضع التدريب المستقل */
 .practice-notice{display:inline-block;margin:12px 0 0!important;padding:7px 12px;border:1px solid #496347;border-radius:10px;background:#20382b;color:#d9efc8!important;font-size:11px!important}
+
+/* صفحات الألعاب السبع */
+.game-page{width:min(760px,100% - 28px);margin:0 auto 35px}
+.game-panel{background:linear-gradient(145deg,#192d25,#12211c);border:1px solid #2a4035;border-radius:24px;padding:clamp(20px,5vw,34px)}
+.game-page-heading{display:flex;align-items:center;gap:17px;margin-bottom:10px}
+.game-page-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:19px;background:#263f30;font-size:36px;flex-shrink:0}
+.game-page-heading h1{font-size:26px;margin:3px 0}
+.game-page-heading p,.game-help{color:var(--muted);font-size:13px;line-height:1.8;margin:3px 0}
+.game-area{margin-top:24px;min-height:230px}
+.game-prompt{font-size:20px;line-height:1.7;margin:0 0 12px}
+.game-timer{display:inline-block;margin:8px 0 16px;padding:8px 14px;border-radius:12px;background:#263b30;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.game-field{display:grid;gap:7px;margin:15px 0;color:#dce9df;font-size:13px;font-weight:700}
+.game-input,.game-textarea{width:100%;border:1px solid #3a5144;border-radius:12px;background:#0e1d17;color:#f4f7f4;padding:13px 14px;font:500 14px "Cairo",sans-serif;outline:none}
+.game-input:focus,.game-textarea:focus{border-color:var(--green)}
+.game-textarea{resize:vertical;line-height:1.8}
+.game-feedback{min-height:28px;margin:13px 0;color:var(--green);font-size:13px;font-weight:700;line-height:1.8}
+.game-clues{margin:20px 0;padding:15px;border-radius:14px;background:#20352a;color:#dce9df;font-size:13px;line-height:1.8}
+.game-clues p{margin:4px 0}
+.crossword-grid{display:grid;grid-template-columns:repeat(4,48px);gap:5px;justify-content:center;margin:22px auto}
+.crossword-cell{width:48px;height:48px;border:1px solid #56715e;border-radius:8px;background:#0e1d17;color:#fff;text-align:center;font:800 22px "Cairo",sans-serif;outline:none}
+.crossword-cell:focus{border-color:var(--green);background:#203b2a}
+.crossword-cell.blocked{background:#263b30;border-color:#263b30}
+.word-chain-current{font-size:24px;font-weight:900;color:var(--green);padding:16px;background:#20382b;border-radius:14px;margin:14px 0}
+.game-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.game-options .trivia-button{min-height:52px}
+.game-options .trivia-button:disabled{opacity:.55}
+.game-finish{text-align:center;padding:25px 10px}
+.game-finish h2{margin:0}
+.game-finish-score{font-size:54px;color:var(--green);font-weight:900;margin:10px}
+.game-finish p{color:var(--muted);font-size:13px;line-height:1.8}
+.game-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #2a4035;padding-top:18px;margin-top:20px}
+@media(max-width:480px){.game-panel{padding:18px 14px}.game-page-heading h1{font-size:22px}.game-page-icon{width:54px;height:54px;font-size:29px}.crossword-cell{width:43px;height:43px}.crossword-grid{grid-template-columns:repeat(4,43px)}.game-options{grid-template-columns:1fr}}
