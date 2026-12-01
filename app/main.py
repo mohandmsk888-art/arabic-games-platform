@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.db import close_database, connect_database, database_is_ready, get_database_pool
 from app.services.telegram_webapp import validate_telegram_init_data
 from app.services.trivia_practice import create_practice_credentials, verify_practice_token
+from app.services.crossword_practice import CROSSWORD_PUZZLE, evaluate_crossword
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -40,6 +41,10 @@ app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 class TriviaAnswer(BaseModel):
     question_id: int
     selected_option: int | None = Field(default=None, ge=0, le=3)
+
+
+class CrosswordSubmission(BaseModel):
+    cells: dict[str, str] = Field(default_factory=dict, max_length=9)
 
 
 @app.get("/", include_in_schema=False)
@@ -600,6 +605,85 @@ async def finish_trivia_round(
         "answered": answered,
         "completed": True,
         "points_awarded": points_awarded,
+    }
+
+
+
+@app.post("/api/crossword/practice/rounds", tags=["كلمات متقاطعة"])
+async def start_crossword_practice_round() -> dict:
+    """Create a browser-only crossword session; the answer key stays on the server."""
+    pool = await get_database_pool()
+    session_id, access_token, token_hash = create_practice_credentials()
+    puzzle_json = json.dumps(CROSSWORD_PUZZLE, ensure_ascii=False)
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            await connection.execute(
+                "DELETE FROM crossword_practice_sessions WHERE expires_at < NOW() - INTERVAL '1 day'"
+            )
+            await connection.execute(
+                """INSERT INTO crossword_practice_sessions
+                   (id, token_hash, puzzle_data, expires_at)
+                   VALUES ($1, $2, $3::jsonb, NOW() + INTERVAL '2 hours')""",
+                session_id, token_hash, puzzle_json,
+            )
+
+    return {
+        "session_id": str(session_id),
+        "access_token": access_token,
+        "practice": True,
+        "puzzle": {
+            "title": CROSSWORD_PUZZLE["title"],
+            "size": CROSSWORD_PUZZLE["size"],
+            "grid": [
+                [None if cell is None else "" for cell in row]
+                for row in CROSSWORD_PUZZLE["grid"]
+            ],
+            "clues": CROSSWORD_PUZZLE["clues"],
+        },
+    }
+
+
+@app.post("/api/crossword/practice/rounds/{session_id}/submit", tags=["كلمات متقاطعة"])
+async def submit_crossword_practice_round(
+    session_id: UUID,
+    submission: CrosswordSubmission,
+    x_practice_token: str | None = Header(default=None),
+) -> dict:
+    if not x_practice_token:
+        raise HTTPException(status_code=404, detail="انتهت صلاحية اللعبة أو تعذر العثور عليها. ابدأ من جديد.")
+    pool = await get_database_pool()
+    async with pool.acquire() as connection:
+        async with connection.transaction():
+            session = await connection.fetchrow(
+                """SELECT token_hash, puzzle_data, score, completed_at
+                   FROM crossword_practice_sessions
+                   WHERE id = $1 AND expires_at > NOW()
+                   FOR UPDATE""",
+                session_id,
+            )
+            if session is None or not verify_practice_token(x_practice_token, session["token_hash"]):
+                raise HTTPException(status_code=404, detail="انتهت صلاحية اللعبة أو تعذر العثور عليها. ابدأ من جديد.")
+            if session["completed_at"] is not None:
+                raise HTTPException(status_code=409, detail="لقد أكملت هذه الشبكة بالفعل.")
+
+            puzzle = session["puzzle_data"]
+            if isinstance(puzzle, str):
+                puzzle = json.loads(puzzle)
+            result = evaluate_crossword(submission.cells, puzzle)
+            best_score = max(session["score"], result["score"])
+            completed = result["completed"]
+            await connection.execute(
+                """UPDATE crossword_practice_sessions
+                   SET score = $2, completed_at = CASE WHEN $3 THEN NOW() ELSE NULL END
+                   WHERE id = $1""",
+                session_id, best_score, completed,
+            )
+
+    return {
+        **result,
+        "score": best_score,
+        "points_awarded": 0,
+        "message": "أحسنت! أكملت الشبكة." if completed else "بعض الكلمات صحيحة. راجع الحروف المتقاطعة وحاول مجدداً.",
     }
 
 
