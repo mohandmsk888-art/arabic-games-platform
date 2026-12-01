@@ -23,15 +23,55 @@ function startGame(){clearTimer();if(!heading())return;game.start();}
 function countdown(seconds,onEnd){let left=seconds;const timer=document.createElement("div");timer.className="game-timer";timer.textContent="الوقت المتبقي: "+left+" ثانية";area.append(timer);activeTimer=setInterval(()=>{left--;timer.textContent="الوقت المتبقي: "+left+" ثانية";if(left<=0){clearTimer();onEnd();}},1000);return timer;}
 function makeInput(placeholder){const input=document.createElement("input");input.className="game-input";input.placeholder=placeholder;input.autocomplete="off";return input;}
 function makeTextarea(placeholder){const input=document.createElement("textarea");input.className="game-textarea";input.placeholder=placeholder;input.rows=3;return input;}
-function crossword(){
- panel("أكمل شبكة الكلمات","اكتب الحروف في الخانات، ثم تحقق من الكلمات الأفقية والرأسية.");
- const layout=[["#","a","b","c"],["#","d","#","e"],["#","f","g","h"]];
- const cells={};const grid=document.createElement("div");grid.className="crossword-grid";
- layout.forEach((row,r)=>row.forEach((value,c)=>{const cell=document.createElement(value==="#"?"span":"input");if(value==="#"){cell.className="crossword-cell blocked";}else{cell.className="crossword-cell";cell.maxLength=1;cell.dataset.cell=value;cell.setAttribute("aria-label","حرف "+value);cells[value]=cell;cell.addEventListener("input",()=>{cell.value=cell.value.slice(-1);});}grid.append(cell);}));
- const clues=document.createElement("div");clues.className="game-clues";clues.innerHTML="<strong>أفقي:</strong><p>1. نراه في السماء ليلاً (3 حروف)</p><p>2. نستخدمه لإضافة النكهة للطعام (3 حروف)</p><strong>رأسي:</strong><p>3. نكتب به على الورق (3 حروف)</p><p>4. يتحرك في الهواء (3 حروف)</p>";
+async function crossword(){
+ panel("جارٍ تجهيز الشبكة...","يتم تحميل لغز جديد والتحقق من الإجابات على الخادم.");
  const feedback=document.createElement("p");feedback.className="game-feedback";
- const check=button("تحقق من الحل",()=>{const words=[["a","b","c","قمر"],["f","g","h","ملح"],["a","d","f","قلم"],["c","e","h","ريح"]];let correct=0;words.forEach(([x,y,z,answer])=>{const value=[cells[x].value,cells[y].value,cells[z].value].join("");if(value===answer)correct++;});feedback.textContent=correct===4?"أحسنت! أكملت الشبكة بنجاح.":"أصبت "+correct+" من 4 كلمات. راجع التلميحات وحاول مجدداً.";if(correct===4)check.disabled=true;});
- area.append(grid,clues,feedback,check);
+ try{
+  const response=await fetch("/api/crossword/practice/rounds",{method:"POST"});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"تعذر بدء اللعبة. حاول مرة أخرى.");
+  const {session_id,access_token,puzzle}=data;
+  panel(puzzle.title,"املأ الحروف في الخانات ثم أرسل إجابتك. لديك محاولات حتى إكمال الشبكة.");
+  const grid=document.createElement("div");grid.className="crossword-grid";
+  const cells={};
+  puzzle.grid.forEach((row,r)=>row.forEach((value,c)=>{
+   const cell=document.createElement(value===null?"span":"input");
+   if(value===null){cell.className="crossword-cell blocked";}
+   else{
+    cell.className="crossword-cell";cell.maxLength=1;cell.inputMode="text";
+    cell.setAttribute("aria-label","صف "+(r+1)+" عمود "+(c+1));
+    cell.addEventListener("input",()=>{const chars=Array.from(cell.value.trim());cell.value=chars.length?chars[chars.length-1]:"";});
+    cells[r+","+c]=cell;
+   }
+   grid.append(cell);
+  }));
+  const clues=document.createElement("div");clues.className="game-clues";
+  const across=document.createElement("div"),down=document.createElement("div");
+  const acrossTitle=document.createElement("strong");acrossTitle.textContent="أفقي";across.append(acrossTitle);
+  const downTitle=document.createElement("strong");downTitle.textContent="رأسي";down.append(downTitle);
+  puzzle.clues.forEach(clue=>{
+   const p=document.createElement("p");p.textContent=clue.number+". "+clue.text+" ("+clue.length+" حروف)";
+   (clue.direction==="across"?across:down).append(p);
+  });
+  clues.append(across,down);
+  const result=document.createElement("p");result.className="game-feedback";
+  const submit=button("تحقق من الحل",async()=>{
+   submit.disabled=true;result.textContent="جارٍ التحقق...";
+   const answers={};Object.entries(cells).forEach(([key,input])=>{answers[key]=input.value;});
+   try{
+    const checked=await fetch("/api/crossword/practice/rounds/"+encodeURIComponent(session_id)+"/submit",{
+     method:"POST",headers:{"Content-Type":"application/json","X-Practice-Token":access_token},
+     body:JSON.stringify({cells:answers})
+    });
+    const verdict=await checked.json();
+    if(!checked.ok)throw new Error(verdict.detail||"تعذر التحقق من الإجابة.");
+    result.textContent=verdict.message+" الكلمات الصحيحة: "+verdict.score+" من "+verdict.total_words+".";
+    if(verdict.completed){submit.disabled=true;Object.values(cells).forEach(input=>input.disabled=true);}
+    else submit.disabled=false;
+   }catch(error){result.textContent=error.message;submit.disabled=false;}
+  });
+  area.append(grid,clues,result,submit);
+ }catch(error){area.replaceChildren();const message=document.createElement("p");message.className="game-feedback";message.textContent=error.message;area.append(message,button("إعادة المحاولة",()=>crossword()));}
 }
 function categories(){
  const letters=["أ","ب","ت","ج","د","ر","س","ع","ف","ك","م","ن"];
