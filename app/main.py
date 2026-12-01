@@ -246,6 +246,9 @@ async def start_trivia_practice_round() -> dict:
     async with pool.acquire() as connection:
         async with connection.transaction():
             await connection.execute(
+                "DELETE FROM trivia_practice_sessions WHERE expires_at < NOW() - INTERVAL '1 day'"
+            )
+            await connection.execute(
                 """INSERT INTO trivia_practice_sessions
                    (id, token_hash, total_questions, expires_at)
                    VALUES ($1, $2, $3, NOW() + INTERVAL '2 hours')""",
