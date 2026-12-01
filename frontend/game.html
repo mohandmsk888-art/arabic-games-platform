@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10251f">
+  <meta name="description" content="ألعاب وتحديات عربية ممتعة.">
+  <link rel="stylesheet" href="/static/styles.css">
+  <title>اللعب - منصة الألعاب العربية</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="الرئيسية"><span class="brand-mark">م</span><span><strong>منصة الألعاب العربية</strong><small>اللعب يجمعنا</small></span></a>
+      <a class="back-link" href="/">كل الألعاب ←</a>
+    </header>
+    <main class="game-page">
+      <section class="game-panel">
+        <div class="game-page-heading"><span class="game-page-icon" id="gameIcon">🎮</span><div><span class="eyebrow">تحدٍ جديد</span><h1 id="gameTitle">جارٍ تجهيز اللعبة...</h1><p id="gameDescription"></p></div></div>
+        <div class="practice-notice">وضع تجريبي: اللعب متاح من الموقع، ولا تُحتسب نقاط رسمية في هذه المرحلة.</div>
+        <div id="gameArea" class="game-area"></div>
+        <div class="game-footer"><button class="trivia-button secondary" id="restartGame" type="button">إعادة اللعبة</button><a class="back-link" href="/">العودة للألعاب</a></div>
+      </section>
+    </main>
+    <footer><span>© منصة الألعاب العربية</span><span>صُنعت بشغف باللغة العربية 💚</span></footer>
+  </div>
+  <script src="/static/games.js" defer></script>
+</body>
+</html>
