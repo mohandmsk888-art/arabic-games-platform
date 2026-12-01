@@ -19,9 +19,12 @@ function renderGames(games){
   const icon=document.createElement("span");icon.className="game-icon";icon.textContent=icons[game.slug]||"🎮";
   const title=document.createElement("strong");title.textContent=game.name_ar;
   const description=document.createElement("p");description.textContent=game.description_ar||"استعد لتحدٍ ممتع مع أصدقائك.";
-  const arrow=document.createElement("span");arrow.className="card-arrow";arrow.textContent="التفاصيل ←";
+  const arrow=document.createElement("span");arrow.className="card-arrow";arrow.textContent=game.slug==="trivia"?"ابدأ اللعب ←":"ابدأ التجربة ←";
   card.append(icon,title,description,arrow);
-  card.addEventListener("click",()=>{if(game.slug==="trivia"){window.location.href="/static/trivia.html";return;}document.getElementById("dialogIcon").textContent=icons[game.slug]||"🎮";document.getElementById("dialogTitle").textContent=game.name_ar;document.getElementById("dialogDescription").textContent="هذه اللعبة ضمن خطة التطوير، وسيتم تجهيزها للعمل مباشرة من الموقع.";dialog.showModal();});
+  card.addEventListener("click",()=>{
+   if(game.slug==="trivia"){window.location.href="/static/trivia.html";return;}
+   window.location.href="/static/game.html?game="+encodeURIComponent(game.slug);
+  });
   grid.append(card);
  });
 }
