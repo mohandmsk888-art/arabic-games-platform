@@ -122,4 +122,3 @@ INSERT INTO public.games (slug, name_ar, sort_order) VALUES
   ('letter-battle', 'معركة الحروف', 7),
   ('quick-rounds', 'الجولات السريعة', 8)
 ON CONFLICT (slug) DO NOTHING;
-
