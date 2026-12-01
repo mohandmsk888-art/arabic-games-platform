@@ -1,4 +1,7 @@
+import hashlib
 import json
+import secrets
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID
@@ -14,6 +17,12 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.db import close_database, connect_database, database_is_ready, get_database_pool
 from app.services.telegram_webapp import validate_telegram_init_data
+from app.services.trivia_practice import (
+    answer_practice_question,
+    create_practice_session,
+    finish_practice_session,
+    get_practice_session,
+)
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -219,6 +228,64 @@ async def list_trivia_questions(
         item["options"] = decode_options(item["options"])
         questions.append(item)
     return {"questions": questions, "count": len(questions)}
+
+
+@app.post("/api/trivia/practice/rounds", tags=["بنك المعلومات"])
+async def start_trivia_practice_round() -> dict:
+    """Start a browser-only practice round; it never creates official points."""
+    pool = await get_database_pool()
+    rows = await pool.fetch(
+        """SELECT q.id, q.question_text, q.options, q.correct_option, q.explanation
+           FROM trivia_questions q
+           JOIN trivia_categories c ON c.id = q.category_id
+           WHERE q.is_published = TRUE AND c.is_active = TRUE
+           ORDER BY RANDOM() LIMIT 10"""
+    )
+    if len(rows) < 10:
+        raise HTTPException(status_code=503, detail="لا تتوفر عشرة أسئلة منشورة لبدء الجولة.")
+    questions = []
+    for row in rows:
+        item = dict(row)
+        item["options"] = decode_options(item["options"])
+        questions.append(item)
+    session_id, access_token = create_practice_session(questions)
+    return {
+        "session_id": str(session_id),
+        "access_token": access_token,
+        "practice": True,
+        "questions": [
+            {"id": question["id"], "question_text": question["question_text"], "options": question["options"]}
+            for question in questions
+        ],
+    }
+
+
+@app.post("/api/trivia/practice/rounds/{session_id}/answer", tags=["بنك المعلومات"])
+async def answer_trivia_practice_question(
+    session_id: UUID,
+    answer: TriviaAnswer,
+    x_practice_token: str | None = Header(default=None),
+) -> dict:
+    session = get_practice_session(session_id, x_practice_token or "")
+    if session is None:
+        raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
+    try:
+        return answer_practice_question(session, answer.question_id, answer.selected_option)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc.args[0])) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/trivia/practice/rounds/{session_id}/finish", tags=["بنك المعلومات"])
+async def finish_trivia_practice_round(
+    session_id: UUID,
+    x_practice_token: str | None = Header(default=None),
+) -> dict:
+    session = get_practice_session(session_id, x_practice_token or "")
+    if session is None:
+        raise HTTPException(status_code=404, detail="انتهت صلاحية الجولة أو تعذر العثور عليها. ابدأ جولة جديدة.")
+    return finish_practice_session(session)
 
 
 @app.post("/api/trivia/rounds", tags=["بنك المعلومات"])
